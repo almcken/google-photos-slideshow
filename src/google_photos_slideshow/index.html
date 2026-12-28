@@ -6,118 +6,175 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css">
     <script src="https://www.gstatic.com/cv/js/sender/v1/cast_sender.js?loadCastFramework=1"></script>
     <style>
-        /* Global Styles */
-        body, html {
-            margin: 2em;
+        /* Fill the browser window by default (no Fullscreen API required) */
+        *, *::before, *::after { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
             padding: 0;
+            width: 100%;
             height: 100%;
-            background-color: black;
-            color: white;
+            overflow: hidden;
+            background: #000;
+            color: #fff;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
         }
 
+        /* Photo fills the entire viewport */
         #container {
-            position: relative;
-            width: 100%; /* Adjusted to 100vw for full width */
-            height: 70vh;
-            display: flex; /* Added for centering */
-            justify-content: center; /* Added for centering */
-            align-items: center; /* Added for centering */
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            height: 100dvh; /* mobile browser chrome aware */
+            display: flex;
+            justify-content: center;
+            align-items: center;
             overflow: hidden;
+            background: #000;
+            z-index: 1;
         }
 
         #slideshow {
             position: absolute;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%);
-            width: 100%; /* Set width to fill the container */
-            height: 100%; /* Set height to fill the container */
-            object-fit: contain; /* Fit the image within the container without cropping */
-            opacity: 0; /* Start fully transparent */
-            transition: opacity 0.5s ease-in-out; /* Short transition effect for opacity */
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
         }
 
+        /* Title / source link – subtle, top-left */
+        #source {
+            position: fixed;
+            top: 0.75rem;
+            left: 1rem;
+            z-index: 20;
+            color: rgba(255, 255, 255, 0.55);
+            font-size: 0.85rem;
+            text-decoration: none;
+            max-width: 60vw;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            transition: opacity 0.3s, color 0.2s;
+        }
+        #source:hover { color: #fff; }
+        #source:empty { display: none; }
+
+        /* Controls float over the image at the bottom */
         #controls {
-            margin-top: 3em;
-            display: flex; /* Use flexbox to layout child elements */
-            justify-content: center; /* Center children horizontally */
-            align-items: center; /* Center children vertically */
-            gap: 1em; /* Add some space between controls */
+            position: fixed;
+            left: 50%;
+            bottom: 1.25rem;
+            transform: translateX(-50%);
+            z-index: 20;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.55rem 0.85rem;
+            border-radius: 999px;
+            background: rgba(20, 20, 20, 0.55);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            opacity: 0.35;
+            transition: opacity 0.35s ease;
+        }
+        #controls:hover,
+        #controls:focus-within {
+            opacity: 1;
         }
 
-        #controls button {
-            padding: 0.5em;
-            border-radius: 0.5em;
-            background-color: #333;
-            color: white;
+        #controls button,
+        #speed-select {
+            padding: 0.45rem 0.7rem;
+            border-radius: 0.5rem;
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
             border: none;
             cursor: pointer;
+            font-size: 0.95rem;
+            line-height: 1;
+        }
+        #controls button:hover,
+        #speed-select:hover {
+            background: rgba(255, 255, 255, 0.22);
         }
 
         #speed-select {
-            position: relative; /* For absolute positioning of dropdown */
-            padding: 0.5em;
-            border-radius: 0.5em;
-            background-color: #333;
-            color: white;
-            cursor: pointer;
+            position: relative;
+            min-width: 2.5rem;
+            text-align: center;
+            user-select: none;
         }
 
         .speed-dropdown {
-            display: none; /* Initially hide dropdown */
-            position: absolute;
-            bottom: 100%; /* Position it above the speed select */
-            left: 0;
-            background-color: #555;
-            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
-            z-index: 1;
-        }
-
-
-        .speed-dropdown div {
-            padding: 12px 16px;
-            color: white;
-            text-decoration: none;
-            display: block;
-        }
-
-        .speed-dropdown div:hover {
-            background-color: #666;
-        }
-
-        /* Responsive Adjustments */
-        @media (max-width: 1000px) {
-            #slideshow {
-                object-fit: contain; /* Cover the container area, may crop the image */
-            }
-            body {
-                font-size: 2em;
-            }
-            #controls button, #controls input[type=range] {
-                font-size: 1em;
-                margin-left: 2em;
-                margin-right: 2em;
-            }
-        }
-
-        a {
-            color: blue;
-        }
-
-        /* Utility Classes */
-        .hidden {
             display: none;
+            position: absolute;
+            bottom: calc(100% + 0.4rem);
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(30, 30, 30, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 0.5rem;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+            z-index: 30;
+            min-width: 5rem;
+            overflow: hidden;
         }
+        .speed-dropdown div {
+            padding: 0.55rem 0.9rem;
+            color: #fff;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+        .speed-dropdown div:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .hidden { display: none !important; }
 
         .external-link::after {
-            content: '\f35d'; /* This is the Unicode for Font Awesome's external link icon */
-            font-family: 'Font Awesome 5 Free'; /* Specify the font family */
-            font-weight: 900; /* Font Awesome 5 requires this for solid icons */
-            padding-left: 0.5em; /* Add some space between the text and the icon */
-            font-size: 0.75em; /* Adjust the size of the icon */
+            content: '\f35d';
+            font-family: 'Font Awesome 5 Free';
+            font-weight: 900;
+            padding-left: 0.4em;
+            font-size: 0.75em;
         }
 
-        /* Auto-fullscreen / kiosk helpers */
+        /* Optional true browser-fullscreen still works if user taps the expand button */
+        :fullscreen #container,
+        :-webkit-full-screen #container {
+            width: 100vw !important;
+            height: 100vh !important;
+        }
+
+        /* Kiosk: hide chrome entirely */
+        body.kiosk-mode #controls,
+        body.kiosk-mode #source {
+            display: none !important;
+        }
+
+        /* Touch / small screens: keep controls a bit more visible */
+        @media (max-width: 700px), (hover: none) {
+            #controls {
+                opacity: 0.75;
+                bottom: 0.75rem;
+                gap: 0.45rem;
+                padding: 0.45rem 0.65rem;
+            }
+            #controls button,
+            #speed-select {
+                font-size: 1.05rem;
+                padding: 0.55rem 0.75rem;
+            }
+        }
+
+        /* Gate only used when ?fullscreen=1 / ?kiosk=1 requests true FS API */
         #fs-gate {
             display: none;
             position: fixed;
@@ -137,31 +194,6 @@
         #fs-gate i { font-size: 3rem; opacity: 0.9; }
         #fs-gate .fs-title { font-size: 1.5rem; font-weight: 600; }
         #fs-gate .fs-hint { color: #aaa; font-size: 0.95rem; max-width: 28rem; }
-
-        /* When browser is in fullscreen, fill the viewport and hide chrome */
-        :fullscreen #container,
-        :-webkit-full-screen #container {
-            width: 100vw !important;
-            height: 100vh !important;
-            margin: 0;
-        }
-        body:fullscreen,
-        body:-webkit-full-screen {
-            margin: 0;
-        }
-        body.kiosk-mode #controls,
-        body.kiosk-mode #source {
-            display: none !important;
-        }
-        body.kiosk-mode #container {
-            width: 100vw;
-            height: 100vh;
-            margin: 0;
-        }
-        body.kiosk-mode {
-            margin: 0;
-        }
-
     </style>
 </head>
 <body>
@@ -170,7 +202,7 @@
         <div class="fs-title">Tap or click to enter fullscreen</div>
         <div class="fs-hint">Browsers require a click before fullscreen can start. This screen won’t appear again once you’re in fullscreen.</div>
     </div>
-    <!--<a id="source" target="_blank"  class="external-link"></a>-->
+    <a id="source" target="_blank"  class="external-link"></a>
     <div id="container">
         <img id="slideshow" src="" alt="Slideshow Image">
     </div>
@@ -241,7 +273,7 @@ function initializeCastApi() {
                 this.speedSelectEl = document.getElementById('speed-select');
                 this.speedDropdownEl = document.getElementById('speed-dropdown');
                 this.slideshowEl = document.getElementById('slideshow');
-                //this.sourceEl = document.getElementById('source');
+                this.sourceEl = document.getElementById('source');
                 this.containerEl = document.getElementById('container');
                 this.fullscreenToggleEl = document.getElementById('fullscreen-toggle');
                 this.castButtonEl = document.getElementById('castButton');
@@ -291,9 +323,9 @@ function initializeCastApi() {
                     this.play(false);
                 } else if (data.action === 'title') {
                     document.title = data.title;
-                    //this.sourceEl.innerHTML = data.title;
+                    this.sourceEl.innerHTML = data.title;
                 } else if (data.action === 'source'){
-                    //this.sourceEl.href = data.source;
+                    this.sourceEl.href = data.source;
                 }else{
                     this.setUrl(data.url, data['content-type']);
                 }
